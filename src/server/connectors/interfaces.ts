@@ -1,0 +1,6 @@
+export interface NormalizedFinding { source: 'crowdstrike' | 'tenable'; sourceId: string; assetSourceId: string; cveId: string; severity: number; detectedVersion?: string; firstSeen?: string; lastSeen?: string; evidence: Record<string, unknown> }
+export interface AssetRecord { source: 'crowdstrike' | 'tenable'; sourceId: string; hostname: string; ipAddresses: string[]; operatingSystem?: string; software: Array<{ name: string; version: string }> }
+export interface SecurityConnector { health(): Promise<{ ok: boolean; message: string }>; assets(cursor?: string): Promise<{ items: AssetRecord[]; nextCursor?: string }>; findings(cursor?: string): Promise<{ items: NormalizedFinding[]; nextCursor?: string }> }
+export interface WorkflowDefinition { id: string; name: string; inputSchema: Record<string, unknown> }
+export interface WorkflowExecution { id: string; status: 'action_required' | 'completed' | 'failed'; notificationCompleted: boolean }
+export interface WorkflowConnector { definitions(): Promise<WorkflowDefinition[]>; execute(definition: WorkflowDefinition, input: Record<string, unknown>, idempotencyKey: string): Promise<WorkflowExecution>; status(id: string): Promise<WorkflowExecution> }
